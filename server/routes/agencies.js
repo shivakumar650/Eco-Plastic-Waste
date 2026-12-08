@@ -1,7 +1,7 @@
 const express = require('express');
 const { authenticate, authorize, optionalAuth } = require('../middleware/auth');
 const { validate } = require('../middleware/validation');
-const { agencySchema, agencyUpdateSchema } = require('../utils/validation');
+const { agencySchema, agencyUpdateSchema, agencyReportSchema } = require('../utils/validation');
 const {
   getAgencies,
   getAgency,
@@ -9,6 +9,7 @@ const {
   updateAgency,
   deleteAgency,
   addReview,
+  reportAgency,
   getMyAgencies,
   getNearbyAgencies,
   getAgencyTypes
@@ -32,5 +33,7 @@ router.put('/:id', authorize('content_proposer', 'admin'), validate(agencyUpdate
 router.delete('/:id', authorize('content_proposer', 'admin'), deleteAgency);
 // User interaction routes
 router.post('/:id/review', addReview);
+router.post('/:id/report', validate(agencyReportSchema), reportAgency);
 
 module.exports = router;
+
