@@ -11,6 +11,11 @@ export const campaignService = {
     return response.data.data;
   },
 
+  getMyCampaigns: async () => {
+    const response = await api.get('/campaigns/my/campaigns');
+    return response.data.data;
+  },
+
   createCampaign: async (campaignData) => {
     const response = await api.post('/campaigns', campaignData);
     return response.data.data;
@@ -26,3 +31,4 @@ export const campaignService = {
     return response.data;
   },
 };
+
