@@ -75,7 +75,7 @@ const Navbar = () => {
           <div className="flex items-center">
             <Link to="/" className="flex items-center space-x-2">
               <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-lg">♻</span>
+                <span className="text-white font-bold text-lg">â™»</span>
               </div>
               <span className="text-xl font-bold text-gray-900 dark:text-white">
                 EcoPortal
@@ -163,6 +163,7 @@ const Navbar = () => {
                         <FiActivity size={16} />
                         <span>Activity</span>
                       </Link>
+
 
                       {(user?.role === 'content_proposer' || user?.role === 'admin') && (
                         <Link
@@ -261,3 +262,4 @@ const Navbar = () => {
 };
 
 export default Navbar;
+
