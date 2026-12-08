@@ -7,6 +7,8 @@ import { agencyService } from '../../services/agencyService';
 import { ANIMATION_VARIANTS } from '../../utils/constants';
 import toast from 'react-hot-toast';
 
+const DAYS_OF_WEEK = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
 const CreateAgency = () => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
@@ -29,7 +31,8 @@ const CreateAgency = () => {
     latitude: '',
     longitude: '',
     services: [],
-    acceptedMaterials: []
+    acceptedMaterials: [],
+    operatingHours: Object.fromEntries(DAYS_OF_WEEK.map(day => [day, { open: '', close: '' }]))
   });
   const [loading, setLoading] = useState(false);
 
@@ -301,6 +304,33 @@ const CreateAgency = () => {
               />
             </div>
 
+            <div className="space-y-3">
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Opening Hours</h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Leave both times empty for days the agency is closed.</p>
+              </div>
+              {DAYS_OF_WEEK.map(day => (
+                <div key={day} className="grid grid-cols-3 items-center gap-3">
+                  <label htmlFor={`${day}-open`} className="capitalize text-sm text-gray-700 dark:text-gray-300">{day}</label>
+                  <input
+                    id={`${day}-open`}
+                    type="time"
+                    aria-label={`${day} opening time`}
+                    value={formData.operatingHours[day].open}
+                    onChange={e => setFormData(prev => ({ ...prev, operatingHours: { ...prev.operatingHours, [day]: { ...prev.operatingHours[day], open: e.target.value } } }))}
+                    className="form-input"
+                  />
+                  <input
+                    type="time"
+                    aria-label={`${day} closing time`}
+                    value={formData.operatingHours[day].close}
+                    onChange={e => setFormData(prev => ({ ...prev, operatingHours: { ...prev.operatingHours, [day]: { ...prev.operatingHours[day], close: e.target.value } } }))}
+                    className="form-input"
+                  />
+                </div>
+              ))}
+            </div>
+
             <div className="flex space-x-4">
               <button
                 type="submit"
@@ -325,3 +355,4 @@ const CreateAgency = () => {
 };
 
 export default CreateAgency;
+
