@@ -31,6 +31,11 @@ export const agencyService = {
     return response.data.data;
   },
 
+  reportAgency: async (id, reportData) => {
+    const response = await api.post(`/agencies/${id}/report`, reportData);
+    return response.data;
+  },
+
   getMyAgencies: async () => {
     const response = await api.get('/agencies/my/agencies');
     return response.data.data;
@@ -46,3 +51,4 @@ export const agencyService = {
     return response.data.data;
   },
 };
+
