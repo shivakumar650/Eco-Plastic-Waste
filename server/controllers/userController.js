@@ -3,7 +3,6 @@ const Campaign = require('../models/Campaign');
 const Resource = require('../models/Resource');
 const Agency = require('../models/Agency');
 const { ApiResponse, ApiError, asyncHandler } = require('../utils/ApiResponse');
-
 // Get user bookmarks
 const getBookmarks = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user.id).populate([
@@ -87,7 +86,8 @@ const getActivityHistory = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user.id);
   const skip = (page - 1) * limit;
 
-  const activities = user.activityHistory
+  const activityHistory = Array.isArray(user.activityHistory) ? user.activityHistory : [];
+  const activities = activityHistory
     .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
     .slice(skip, skip + parseInt(limit));
 
@@ -124,8 +124,8 @@ const getActivityHistory = asyncHandler(async (req, res) => {
       activities: populatedActivities,
       pagination: {
         current: parseInt(page),
-        total: user.activityHistory.length,
-        pages: Math.ceil(user.activityHistory.length / limit)
+        total: activityHistory.length,
+        pages: Math.ceil(activityHistory.length / limit)
       }
     }, 'Activity history retrieved successfully')
   );
@@ -204,3 +204,4 @@ module.exports = {
   getJoinedCampaigns,
   updatePreferences
 };
+
