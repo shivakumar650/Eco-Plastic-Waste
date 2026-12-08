@@ -13,7 +13,7 @@ const {
 
 const router = express.Router();
 
-// All routes require authentication
+// Account-specific routes require authentication
 router.use(authenticate);
 
 // Bookmark routes
@@ -31,3 +31,4 @@ router.get('/campaigns/joined', getJoinedCampaigns);
 router.put('/preferences', updatePreferences);
 
 module.exports = router;
+
