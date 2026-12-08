@@ -70,7 +70,7 @@ const getCampaigns = asyncHandler(async (req, res) => {
 const getCampaign = asyncHandler(async (req, res) => {
   const campaign = await Campaign.findById(req.params.id)
     .populate('organizer', 'name email')
-    .populate('participants.user', 'name email');
+    .populate('participants.user', 'name');
 
   if (!campaign) {
     throw new ApiError(404, 'Campaign not found');
@@ -209,6 +209,7 @@ const leaveCampaign = asyncHandler(async (req, res) => {
 const getMyCampaigns = asyncHandler(async (req, res) => {
   const campaigns = await Campaign.find({ organizer: req.user.id })
     .populate('organizer', 'name email')
+    .populate('participants.user', 'name email')
     .sort({ createdAt: -1 });
 
   res.json(new ApiResponse(200, campaigns, 'Your campaigns retrieved successfully'));
@@ -224,3 +225,4 @@ module.exports = {
   leaveCampaign,
   getMyCampaigns
 };
+
