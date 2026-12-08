@@ -88,6 +88,28 @@ const agencySchema = new mongoose.Schema({
     enum: ['pending', 'approved', 'rejected'],
     default: 'pending'
   },
+  verifiedAt: {
+    type: Date,
+    default: null
+  },
+  verifiedBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    default: null
+  },
+  reports: [{
+    reportedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    reason: {
+      type: String,
+      enum: ['closed', 'wrong_address', 'wrong_hours', 'wrong_materials', 'wrong_contact', 'other'],
+      required: true
+    },
+    details: { type: String, maxlength: 500, default: '' },
+    status: { type: String, enum: ['pending', 'resolved'], default: 'pending' },
+    createdAt: { type: Date, default: Date.now },
+    resolvedAt: { type: Date, default: null },
+    resolvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null }
+  }],
   rating: {
     average: {
       type: Number,
@@ -137,3 +159,4 @@ agencySchema.index({ location: '2dsphere' });
 agencySchema.index({ status: 1, type: 1 });
 
 module.exports = mongoose.model('Agency', agencySchema);
+

@@ -260,7 +260,7 @@ const CampaignDetail = () => {
                       disabled={joining}
                       className="btn-secondary w-full md:w-auto"
                     >
-                      {joining ? <LoadingSpinner size="sm" /> : 'Leave Campaign'}
+                      {joining ? <LoadingSpinner size="sm" /> : 'Cancel Registration'}
                     </button>
                   ) : canJoin ? (
                     <button
@@ -268,7 +268,7 @@ const CampaignDetail = () => {
                       disabled={joining}
                       className="btn-primary w-full md:w-auto"
                     >
-                      {joining ? <LoadingSpinner size="sm" color="white" /> : 'Join Campaign'}
+                      {joining ? <LoadingSpinner size="sm" color="white" /> : 'Register to Attend'}
                     </button>
                   ) : (
                     <div className="text-gray-500 dark:text-gray-400">
@@ -280,7 +280,7 @@ const CampaignDetail = () => {
                     onClick={() => navigate('/login')}
                     className="btn-primary w-full md:w-auto"
                   >
-                    Login to Join Campaign
+                    Login to Register
                   </button>
                 )}
               </div>
@@ -329,3 +329,4 @@ const CampaignDetail = () => {
 };
 
 export default CampaignDetail;
+

@@ -32,6 +32,16 @@ export const adminService = {
     return response.data.data;
   },
 
+  getAgencyReports: async () => {
+    const response = await api.get('/admin/agency-reports');
+    return response.data.data;
+  },
+
+  resolveAgencyReport: async (agencyId, reportId) => {
+    const response = await api.put(`/admin/agency-reports/${agencyId}/${reportId}/resolve`);
+    return response.data;
+  },
+
   updateContentStatus: async (type, id, status, adminNotes = '') => {
     const response = await api.put(`/admin/${contentPaths[type]}/${id}/status`, { status, adminNotes });
     return response.data.data;
@@ -42,3 +52,4 @@ export const adminService = {
     return response.data.data;
   },
 };
+

@@ -11,6 +11,8 @@ const {
   updateResourceStatus,
   getPendingAgencies,
   updateAgencyStatus,
+  getAgencyReports,
+  resolveAgencyReport,
   getAuditLogs
 } = require('../controllers/adminController');
 
@@ -38,8 +40,11 @@ router.put('/resources/:id/status', updateResourceStatus);
 // Agency management
 router.get('/agencies/pending', getPendingAgencies);
 router.put('/agencies/:id/status', updateAgencyStatus);
+router.get('/agency-reports', getAgencyReports);
+router.put('/agency-reports/:agencyId/:reportId/resolve', resolveAgencyReport);
 
 // Audit logs
 router.get('/audit-logs', getAuditLogs);
 
 module.exports = router;
+

@@ -79,6 +79,10 @@ const Dashboard = () => {
                   <FiPlus className="mr-2" />
                   Create New Campaign
                 </Link>
+                <Link to="/dashboard/registrations" className="w-full btn-secondary text-left flex items-center">
+                  <FiUsers className="mr-2" />
+                  View Campaign Registrations
+                </Link>
                 <Link to="/resources/create" className="w-full btn-secondary text-left flex items-center">
                   <FiBookOpen className="mr-2" />
                   Add Educational Resource
@@ -144,3 +148,4 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+

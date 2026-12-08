@@ -247,15 +247,23 @@ const updateAgencyStatus = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const { status, adminNotes } = req.body;
 
-  const agency = await Agency.findByIdAndUpdate(
-    id,
-    { status, adminNotes },
-    { new: true, runValidators: true }
-  ).populate('submittedBy', 'name email');
+  const agency = await Agency.findById(id);
 
   if (!agency) {
     throw new ApiError(404, 'Agency not found');
   }
+
+  agency.status = status;
+  agency.adminNotes = adminNotes;
+  if (status === 'approved') {
+    agency.verifiedBy = req.user.id;
+    agency.verifiedAt = new Date();
+  } else {
+    agency.verifiedBy = null;
+    agency.verifiedAt = null;
+  }
+  await agency.save();
+  await agency.populate('submittedBy', 'name email');
 
   // Log action
   await AuditLog.create({
@@ -269,6 +277,52 @@ const updateAgencyStatus = asyncHandler(async (req, res) => {
   });
 
   res.json(new ApiResponse(200, agency, `Agency ${status} successfully`));
+});
+
+const getAgencyReports = asyncHandler(async (req, res) => {
+  const agencies = await Agency.find({ 'reports.status': 'pending' })
+    .populate('reports.reportedBy', 'name email')
+    .sort({ updatedAt: -1 });
+  const reports = agencies.flatMap(agency => (agency.reports || [])
+    .filter(report => report.status === 'pending')
+    .map(report => ({
+      _id: report._id,
+      agencyId: agency._id,
+      agencyName: agency.name,
+      city: agency.address?.city,
+      reason: report.reason,
+      details: report.details,
+      reportedBy: report.reportedBy,
+      createdAt: report.createdAt
+    })));
+
+  res.json(new ApiResponse(200, reports, 'Agency reports retrieved successfully'));
+});
+
+const resolveAgencyReport = asyncHandler(async (req, res) => {
+  const agency = await Agency.findById(req.params.agencyId);
+  if (!agency) throw new ApiError(404, 'Agency not found');
+
+  const report = agency.reports.id(req.params.reportId);
+  if (!report || report.status !== 'pending') {
+    throw new ApiError(404, 'Pending agency report not found');
+  }
+
+  report.status = 'resolved';
+  report.resolvedAt = new Date();
+  report.resolvedBy = req.user.id;
+  await agency.save();
+  await AuditLog.create({
+    admin: req.user.id,
+    action: 'agency_report_resolved',
+    targetType: 'Agency',
+    targetId: agency._id,
+    details: { agencyName: agency.name, reason: report.reason },
+    ipAddress: req.ip,
+    userAgent: req.get('User-Agent')
+  });
+
+  res.json(new ApiResponse(200, null, 'Agency report marked as reviewed'));
 });
 
 // Audit logs
@@ -312,5 +366,8 @@ module.exports = {
   updateResourceStatus,
   getPendingAgencies,
   updateAgencyStatus,
+  getAgencyReports,
+  resolveAgencyReport,
   getAuditLogs
 };
+

@@ -24,8 +24,10 @@ const Profile = lazy(() => import('./pages/user/Profile'));
 const Bookmarks = lazy(() => import('./pages/user/Bookmarks'));
 const Activity = lazy(() => import('./pages/user/Activity'));
 const Dashboard = lazy(() => import('./pages/dashboard/Dashboard'));
+const CampaignRegistrations = lazy(() => import('./pages/dashboard/CampaignRegistrations'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminModeration = lazy(() => import('./pages/admin/AdminModeration'));
+const AdminAgencyReports = lazy(() => import('./pages/admin/AdminAgencyReports'));
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
 const AdminAuditLogs = lazy(() => import('./pages/admin/AdminAuditLogs'));
 const About = lazy(() => import('./pages/About'));
@@ -113,6 +115,11 @@ function App() {
                       <Dashboard />
                     </ProtectedRoute>
                   } />
+                  <Route path="dashboard/registrations" element={
+                    <ProtectedRoute roles={['content_proposer', 'admin']}>
+                      <CampaignRegistrations />
+                    </ProtectedRoute>
+                  } />
                 </Route>
 
                 {/* Admin routes */}
@@ -126,6 +133,7 @@ function App() {
                   <Route path="campaigns" element={<AdminModeration type="campaign" />} />
                   <Route path="resources" element={<AdminModeration type="resource" />} />
                   <Route path="agencies" element={<AdminModeration type="agency" />} />
+                  <Route path="agency-reports" element={<AdminAgencyReports />} />
                   <Route path="audit-logs" element={<AdminAuditLogs />} />
                 </Route>
 
@@ -181,3 +189,4 @@ function App() {
 }
 
 export default App;
+

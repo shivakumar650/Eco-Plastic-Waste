@@ -17,6 +17,7 @@ const AdminSidebar = ({ isOpen, onClose }) => {
           { to: '/admin/campaigns', label: 'Campaigns' },
           { to: '/admin/resources', label: 'Resources' },
           { to: '/admin/agencies', label: 'Agencies' },
+          { to: '/admin/agency-reports', label: 'Listing Reports' },
           { to: '/admin/audit-logs', label: 'Audit Logs' },
         ].map(({ to, label, end }) => (
           <NavLink
@@ -37,3 +38,4 @@ const AdminSidebar = ({ isOpen, onClose }) => {
 };
 
 export default AdminSidebar;
+

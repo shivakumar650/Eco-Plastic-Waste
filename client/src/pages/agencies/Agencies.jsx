@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { FiSearch, FiFilter, FiMapPin, FiPhone, FiMail, FiStar, FiPlus } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext';
 import { agencyService } from '../../services/agencyService';
-import { ANIMATION_VARIANTS, AGENCY_TYPES } from '../../utils/constants';
+import { ANIMATION_VARIANTS, AGENCY_TYPES, ACCEPTED_MATERIALS } from '../../utils/constants';
 import { getCategoryColor } from '../../utils/helpers';
 import LoadingSpinner from '../../components/LoadingSpinner';
 
@@ -17,6 +17,7 @@ const Agencies = () => {
     search: '',
     type: '',
     city: '',
+    acceptedMaterial: '',
     page: 1,
     limit: 12
   });
@@ -94,6 +95,21 @@ const Agencies = () => {
         </div>
       </div>
 
+      <div className="mb-4">
+        <p className="text-xs font-semibold uppercase text-gray-500 dark:text-gray-400">Accepts</p>
+        <div className="mt-2 flex flex-wrap gap-1">
+          {(agency.acceptedMaterials || []).map(material => (
+            <span key={material} className="rounded-full bg-green-50 px-2 py-1 text-xs text-green-800 dark:bg-green-900/30 dark:text-green-200">
+              {material.replace(/_/g, ' ')}
+            </span>
+          ))}
+          {agency.acceptedMaterials?.length === 0 && <span className="text-xs text-gray-500">Materials not listed</span>}
+        </div>
+        {agency.verifiedAt ? (
+          <p className="mt-2 text-xs font-medium text-green-700 dark:text-green-300">Admin verified Â· {new Date(agency.verifiedAt).toLocaleDateString()}</p>
+        ) : <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">Verification details not recorded</p>}
+      </div>
+
       <div className="flex items-center justify-between">
         <div className="text-sm text-gray-500 dark:text-gray-400">
           {agency.services?.length || 0} services
@@ -139,7 +155,7 @@ const Agencies = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Filters */}
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6 mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             {/* Search */}
             <div className="relative">
               <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -175,12 +191,25 @@ const Agencies = () => {
               onChange={(e) => handleFilterChange('city', e.target.value)}
             />
 
+            <select
+              className="form-input"
+              aria-label="Filter by accepted material"
+              value={filters.acceptedMaterial}
+              onChange={(e) => handleFilterChange('acceptedMaterial', e.target.value)}
+            >
+              <option value="">Any plastic accepted</option>
+              {ACCEPTED_MATERIALS.map(material => (
+                <option key={material.value} value={material.value}>{material.label}</option>
+              ))}
+            </select>
+
             {/* Clear filters */}
             <button
               onClick={() => setFilters({
                 search: '',
                 type: '',
                 city: '',
+                acceptedMaterial: '',
                 page: 1,
                 limit: 12
               })}
@@ -203,7 +232,7 @@ const Agencies = () => {
           </p>
         ) : filteredAgencies.length === 0 ? (
           <div className="text-center py-12">
-            <div className="text-6xl mb-4">🏢</div>
+            <div className="text-6xl mb-4">ðŸ¢</div>
             <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
               No agencies found
             </h3>
@@ -255,3 +284,4 @@ const Agencies = () => {
 };
 
 export default Agencies;
+
