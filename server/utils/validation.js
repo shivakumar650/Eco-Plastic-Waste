@@ -73,7 +73,21 @@ const agencySchema = Joi.object({
   ).min(1).required(),
   acceptedMaterials: Joi.array().items(
     Joi.string().valid('pet_bottles', 'plastic_bags', 'containers', 'electronics', 'all_plastics')
-  ).min(1).required()
+  ).min(1).required(),
+  operatingHours: Joi.object(
+    Object.fromEntries(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map(day => [
+      day,
+      Joi.object({
+        open: Joi.string().pattern(/^([01]\d|2[0-3]):[0-5]\d$/).allow('').optional(),
+        close: Joi.string().pattern(/^([01]\d|2[0-3]):[0-5]\d$/).allow('').optional()
+      }).optional()
+    ]))
+  ).optional()
+});
+
+const agencyReportSchema = Joi.object({
+  reason: Joi.string().valid('closed', 'wrong_address', 'wrong_hours', 'wrong_materials', 'wrong_contact', 'other').required(),
+  details: Joi.string().max(500).allow('').default('')
 });
 
 const createUpdateSchema = (schema) => Joi.object(
@@ -95,5 +109,7 @@ module.exports = {
   resourceSchema,
   resourceUpdateSchema,
   agencySchema,
+  agencyReportSchema,
   agencyUpdateSchema
 };
+
