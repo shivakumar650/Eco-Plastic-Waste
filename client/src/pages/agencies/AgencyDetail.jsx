@@ -9,7 +9,8 @@ import {
   FiGlobe, 
   FiClock,
   FiStar,
-  FiBookmark
+  FiBookmark,
+  FiAlertTriangle
 } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext';
 import { agencyService } from '../../services/agencyService';
@@ -26,6 +27,11 @@ const AgencyDetail = () => {
   const [agency, setAgency] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isBookmarked, setIsBookmarked] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState('wrong_hours');
+  const [reportDetails, setReportDetails] = useState('');
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [reportSubmitted, setReportSubmitted] = useState(false);
 
   const checkBookmarkStatus = useCallback(async () => {
     if (isAuthenticated) {
@@ -82,6 +88,26 @@ const AgencyDetail = () => {
     }
   };
 
+  const handleReport = async (event) => {
+    event.preventDefault();
+    if (!isAuthenticated) {
+      toast.error('Please log in to report listing changes');
+      navigate('/login');
+      return;
+    }
+    try {
+      setReportSubmitting(true);
+      await agencyService.reportAgency(agency._id, { reason: reportReason, details: reportDetails });
+      setReportSubmitted(true);
+      setReportOpen(false);
+      toast.success('Thanks. An administrator will review this report.');
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not submit the report');
+    } finally {
+      setReportSubmitting(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -129,6 +155,11 @@ const AgencyDetail = () => {
                   <span className={`px-3 py-1 rounded-full text-sm font-medium ${getCategoryColor(agency.type)}`}>
                     {agency.type.replace('_', ' ')}
                   </span>
+                  {agency.verifiedAt && (
+                    <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">
+                      Admin verified
+                    </span>
+                  )}
                   <div className="flex items-center">
                     <FiStar className="text-yellow-400 mr-1" />
                     <span className="font-medium">{agency.rating?.average?.toFixed(1) || 'N/A'}</span>
@@ -156,6 +187,50 @@ const AgencyDetail = () => {
             <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
               {agency.description}
             </p>
+
+            {agency.verifiedAt && (
+              <p className="mb-6 text-sm text-green-700 dark:text-green-300">
+                Details reviewed by an administrator on {new Date(agency.verifiedAt).toLocaleDateString()}.
+              </p>
+            )}
+
+            <div className="mb-8 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-900/20">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="flex items-center text-sm text-amber-900 dark:text-amber-100">
+                  <FiAlertTriangle className="mr-2 shrink-0" /> Is any listing information wrong or out of date?
+                </p>
+                {reportSubmitted ? (
+                  <span className="text-sm font-medium text-green-700 dark:text-green-300">Report sent for review</span>
+                ) : (
+                  <button type="button" onClick={() => setReportOpen(value => !value)} className="btn-secondary text-sm">
+                    Report a change
+                  </button>
+                )}
+              </div>
+              {reportOpen && !reportSubmitted && (
+                <form onSubmit={handleReport} className="mt-4 space-y-3">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    What needs checking?
+                    <select value={reportReason} onChange={event => setReportReason(event.target.value)} className="form-input mt-1">
+                      <option value="closed">Center is closed</option>
+                      <option value="wrong_address">Address is incorrect</option>
+                      <option value="wrong_hours">Opening hours are incorrect</option>
+                      <option value="wrong_materials">Accepted materials are incorrect</option>
+                      <option value="wrong_contact">Contact information is incorrect</option>
+                      <option value="other">Other issue</option>
+                    </select>
+                  </label>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    More details (optional)
+                    <textarea maxLength={500} rows={3} value={reportDetails} onChange={event => setReportDetails(event.target.value)} className="form-input mt-1" placeholder="Share the correct details if you know them." />
+                  </label>
+                  <div className="flex gap-3">
+                    <button type="submit" disabled={reportSubmitting} className="btn-primary">{reportSubmitting ? 'Sending...' : 'Submit Report'}</button>
+                    <button type="button" onClick={() => setReportOpen(false)} className="btn-secondary">Cancel</button>
+                  </div>
+                </form>
+              )}
+            </div>
 
             {/* Contact Information */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
@@ -248,11 +323,16 @@ const AgencyDetail = () => {
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
                   Operating Hours
                 </h3>
-                <div className="flex items-center">
-                  <FiClock className="w-4 h-4 text-gray-400 mr-2" />
-                  <span className="text-gray-900 dark:text-white">
-                    {agency.operatingHours}
-                  </span>
+                <div className="space-y-2">
+                  {Object.entries(agency.operatingHours).map(([day, hours]) => (
+                    <div key={day} className="flex items-center justify-between max-w-sm text-sm">
+                      <span className="capitalize text-gray-600 dark:text-gray-400">{day}</span>
+                      <span className="flex items-center text-gray-900 dark:text-white">
+                        <FiClock className="w-4 h-4 text-gray-400 mr-2" />
+                        {hours?.open && hours?.close ? `${hours.open} â€“ ${hours.close}` : 'Closed'}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
@@ -295,3 +375,4 @@ const AgencyDetail = () => {
 };
 
 export default AgencyDetail;
+
