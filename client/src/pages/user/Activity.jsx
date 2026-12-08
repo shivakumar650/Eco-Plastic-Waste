@@ -17,8 +17,8 @@ const Activity = () => {
     try {
       setLoading(true);
       const response = await userService.getActivityHistory({ page, limit: 20 });
-      setActivities(response.data.activities);
-      setPagination(response.data.pagination);
+      setActivities(Array.isArray(response.data?.activities) ? response.data.activities : []);
+      setPagination(response.data?.pagination || { current: 1, pages: 0 });
     } catch (error) {
       console.error('Error fetching activity:', error);
     } finally {
@@ -121,7 +121,7 @@ const Activity = () => {
           </div>
         ) : activities.length === 0 ? (
           <div className="text-center py-12">
-            <div className="text-6xl mb-4">📈</div>
+            <div className="text-6xl mb-4">ðŸ“ˆ</div>
             <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
               No activity yet
             </h3>
@@ -177,3 +177,4 @@ const Activity = () => {
 };
 
 export default Activity;
+
