@@ -9,6 +9,7 @@ const getAgencies = asyncHandler(async (req, res) => {
     limit = 10,
     type,
     services,
+    acceptedMaterial,
     city,
     state,
     search,
@@ -24,6 +25,7 @@ const getAgencies = asyncHandler(async (req, res) => {
   
   if (type) filter.type = type;
   if (services) filter.services = { $in: services.split(',') };
+  if (acceptedMaterial) filter.acceptedMaterials = { $in: [acceptedMaterial, 'all_plastics'] };
   if (city) filter['address.city'] = { $regex: city, $options: 'i' };
   if (state) filter['address.state'] = { $regex: state, $options: 'i' };
   if (search) {
@@ -87,6 +89,7 @@ const getAgencies = asyncHandler(async (req, res) => {
 const getAgency = asyncHandler(async (req, res) => {
   const agency = await Agency.findById(req.params.id)
     .populate('submittedBy', 'name email')
+    .populate('verifiedBy', 'name')
     .populate('reviews.user', 'name');
 
   if (!agency) {
@@ -212,6 +215,27 @@ const addReview = asyncHandler(async (req, res) => {
   res.json(new ApiResponse(200, agency, 'Review added successfully'));
 });
 
+// Let signed-in users report stale or incorrect agency details.
+const reportAgency = asyncHandler(async (req, res) => {
+  const { reason, details = '' } = req.body;
+  const agency = await Agency.findById(req.params.id);
+
+  if (!agency || agency.status !== 'approved') {
+    throw new ApiError(404, 'Approved agency not found');
+  }
+
+  const duplicate = (agency.reports || []).some(report =>
+    report.status === 'pending' && report.reportedBy.toString() === req.user.id
+  );
+  if (duplicate) {
+    throw new ApiError(400, 'You already have a pending report for this agency');
+  }
+
+  agency.reports.push({ reportedBy: req.user.id, reason, details });
+  await agency.save();
+  res.status(201).json(new ApiResponse(201, null, 'Thank you. Your report was sent to the administrators.'));
+});
+
 // Get user's agencies
 const getMyAgencies = asyncHandler(async (req, res) => {
   const agencies = await Agency.find({ submittedBy: req.user.id })
@@ -263,7 +287,9 @@ module.exports = {
   updateAgency,
   deleteAgency,
   addReview,
+  reportAgency,
   getMyAgencies,
   getNearbyAgencies,
   getAgencyTypes
 };
+
